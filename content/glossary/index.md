@@ -27,8 +27,8 @@ draft: false
 
 ## F
 
-- **F12**: Count of how often a car qualifies in the top 12. This is based on qualifying sessions, not races, and is calculated before grid penalites are applied. Includes ovals.
-- **F6**: Count of how often a car qualifies in the top 6. This is based on qualifying sessions, not races, and is calculated before grid penalites are applied. Includes ovals.
+- **F12**: Count of how often a car qualifies in the top 12 before any grid penalties are applied. Includes ovals.
+- **F6**: Count of how often a car qualifies in the top 6 before any grid penalties are applied. Includes ovals.
 - **fa (Prefix)**: Finisher-adjusted metrics adjusts the starting order by removing cars that DNF. These metrics are intended to remove the effects of attrition and simply capture the effect on-track passes/strategy.
     - **faPG**: Finisher-adjusted Positions Gained.
     - **faPtsG**: Finisher-adjusted Points Gained.
