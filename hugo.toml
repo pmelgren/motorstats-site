@@ -1,31 +1,26 @@
-baseURL = "http://localhost:1313/"
-languageCode = "en-us"
+baseURL = "https://motorstats.io/"
+locale = "en-US"
 title = "motorStats.io"
-theme = ["github.com/CaiJimmy/hugo-theme-stack/v3"]
+theme = ["github.com/CaiJimmy/hugo-theme-stack/v4"]
 
 pagination.pagerSize = 10
 
 [params]
   mainSections = ["posts"]
-  featuredImageField = "image"
+  favicon = "img/logo.png"
+
+  [params.dateFormat]
+    published = "Jan 02, 2006"
 
   [params.sidebar]
     compact = false
+    avatar = "img/logo.png"
     subtitle = "Analytics, data, and race insights for IndyCar"
-
-    [params.sidebar.avatar]
-      enabled = true
-      local = true
-      src = "img/logo.png"
-	
 
   [params.article]
     math = false
     toc = true
     readingTime = true
-	
-  [params.home]
-    showSummary = true
 
   [params.footer]
     since = 2025
