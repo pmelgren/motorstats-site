@@ -65,7 +65,7 @@ draft: false
 ## Q
 
 - **QP**: Qualifying Position.
-- **Qual-**: Qual- measure's an entries' performance against the median session-normalized time. 0 is the median and lower numbers represent faster times. -10 represents a qualifying time that is 99% of that session's median time. 
+- **Qual+**: Qual+ measures qualifying performance on a plus-style index where 100 is the median and higher numbers are better. Crashes and outlier lap times get a score of 0, while anything over 150 is an elite qualifying performance. 
 
 ## R
 
@@ -86,3 +86,7 @@ draft: false
 ## W
 
 - **W**: Race Wins.
+
+## Z
+
+- **zPace**: A measure of true pace using Best Normalized Qualifying Lap Time and represented as a Z score. 0 represents the median lap time, -.5 is usually good enough for the Fast 6 and -1 to -2  is usually good enough for the front row. Crashes and outlier lap times are removed as they do not represent actual pace.

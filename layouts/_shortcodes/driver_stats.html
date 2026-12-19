@@ -9,6 +9,8 @@
   </div>
 
   <div id="driverStatsPanel" class="driver-tab-panel active">
+    <div id="entryStatsTabs" class="stats-tabs"></div>
+
     <div class="driver-stats-controls stats-panel">
       <form id="driverStatsForm" class="driver-stats-form">
         <label>
@@ -187,6 +189,7 @@ const DRIVER_RACE_LOGS_ENDPOINT_URL = 'https://driver-race-logs-endpoint-ujzabde
 
 let raceLogInitialLoadDone = false;
 let driverDateRangePicker = null;
+let entryStatsTabs = { applyActiveTab: () => {} };
 
 function getEntrySelectionFromUrl() {
   const params = new URLSearchParams(window.location.search);
@@ -389,6 +392,7 @@ async function loadEntryStats(selection, preferredSeason = '', series = 'All', t
       throw new Error(`No ${selection.aggLevel.toLowerCase()} stats found for "${selection.value}"`);
     }
     setStatsTableData(rows, {});
+    entryStatsTabs.applyActiveTab();
     if (updateSeasonOptions) populateRaceLogSeasonOptions(payload.data, preferredSeason);
   } catch (e) {
     showStatsError(`Error loading stats: ${e.message}`);
@@ -436,6 +440,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const driverStatsForm = document.getElementById('driverStatsForm');
   setEntryTitle(entrySelection);
   setRaceLogsVisibility(showRaceLogs);
+  entryStatsTabs = createStatsTabs('entryStatsTabs');
   if (trackTypeSelect) trackTypeSelect.value = pageState.trackType;
   initializeDriverDateRangePicker(pageState.startDate, pageState.endDate);
   await loadEntryStats(entrySelection, pageState.season, pageState.series, pageState.trackType, pageState.startDate, pageState.endDate, showRaceLogs);
