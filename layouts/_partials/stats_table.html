@@ -50,9 +50,89 @@
 
 #statsTable tbody td { background: var(--card-background); }
 #statsTable tbody tr:nth-child(even) td { background: var(--body-background); }
+
+.stats-tabs {
+  display: flex;
+  gap: .5rem;
+  margin-bottom: .8rem;
+}
+.stats-tab-btn {
+  border: 1px solid var(--card-separator-color);
+  background: var(--body-background);
+  color: var(--card-text-color);
+  border-radius: .5rem;
+  padding: .45rem .8rem;
+  cursor: pointer;
+}
+.stats-tab-btn.active {
+  background: var(--card-background);
+  font-weight: 600;
+}
 </style>
 
 <script>
+const STATS_TABS = {
+  Summary:  { columns: ['R','FP','QP','W','Poles','PG','eqLaps','LL','eqLL','ARP','eqARP','DNF','Pts'], defaultSort: { column: 'Pts', direction: 'desc' } },
+  Standard: { columns: ['R','Laps','SP','FP','ARP','PG','LL','DNF','W','POD','T10','Pts'], defaultSort: { column: 'Pts', direction: 'desc' } },
+  Advanced: { columns: ['eqLaps','ARP','eqARP','LL','eqLL','PG','faPG','DNF','DNFm','DNFc','nGap','Qual+','zPace'], defaultSort: { column: 'eqARP', direction: 'asc' } },
+  Qualifying: { columns: ['QP','Poles','F6','F12','vsTeam','nGap','Qual+','zPace'], defaultSort: { column: 'QP', direction: 'asc' } }
+};
+const STATS_TAB_KEYS = Object.keys(STATS_TABS);
+const STATS_METRIC_COLUMNS = new Set(STATS_TAB_KEYS.flatMap((tab) => STATS_TABS[tab].columns));
+
+function buildVisibleStatsColumns(data, tabConfig) {
+  const idColumns = Object.keys(data[0]).filter((col) => !STATS_METRIC_COLUMNS.has(col));
+  return idColumns.concat(tabConfig.columns.filter((col) => col in data[0]));
+}
+
+function createStatsTabs(containerId, urlParam = null) {
+  const container = document.getElementById(containerId);
+  let activeTab = STATS_TAB_KEYS[0];
+
+  function applyActiveTab() {
+    const tabConfig = STATS_TABS[activeTab];
+    const viewOptions = { defaultSort: tabConfig.defaultSort };
+    if (statsData.length > 0) viewOptions.visibleColumns = buildVisibleStatsColumns(statsData, tabConfig);
+    setStatsTableView(viewOptions);
+  }
+
+  if (!container) return { applyActiveTab };
+
+  function selectTab(tab) {
+    activeTab = tab;
+    if (urlParam) {
+      const u = new URL(window.location);
+      if (tab === STATS_TAB_KEYS[0]) u.searchParams.delete(urlParam);
+      else u.searchParams.set(urlParam, tab.toLowerCase());
+      window.history.replaceState({}, '', u);
+    }
+    container.querySelectorAll('.stats-tab-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tab === activeTab);
+    });
+    applyActiveTab();
+  }
+
+  STATS_TAB_KEYS.forEach((tab) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'stats-tab-btn';
+    btn.dataset.tab = tab;
+    btn.textContent = tab;
+    btn.addEventListener('click', () => selectTab(tab));
+    container.appendChild(btn);
+  });
+
+  if (urlParam) {
+    const requested = (new URLSearchParams(window.location.search).get(urlParam) || '').toLowerCase();
+    activeTab = STATS_TAB_KEYS.find((key) => key.toLowerCase() === requested) || STATS_TAB_KEYS[0];
+  }
+  container.querySelectorAll('.stats-tab-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.tab === activeTab);
+  });
+
+  return { applyActiveTab };
+}
+
 const COLUMN_TOOLTIPS = {
   R: 'R: Total Races',
   Laps: 'Laps: Total Laps Completed ',
