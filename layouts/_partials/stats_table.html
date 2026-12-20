@@ -70,28 +70,21 @@
 }
 </style>
 
+<script src="{{ "js/stats-config.js" | relURL }}"></script>
 <script>
-const STATS_TABS = {
-  Summary:  { columns: ['R','FP','QP','W','Poles','PG','eqLaps','LL','eqLL','ARP','eqARP','DNF','Pts'], defaultSort: { column: 'Pts', direction: 'desc' } },
-  Standard: { columns: ['R','Laps','SP','FP','ARP','PG','LL','DNF','W','POD','T10','Pts'], defaultSort: { column: 'Pts', direction: 'desc' } },
-  Advanced: { columns: ['eqLaps','ARP','eqARP','LL','eqLL','PG','faPG','DNF','DNFm','DNFc','nGap','Qual+','zPace'], defaultSort: { column: 'eqARP', direction: 'asc' } },
-  Qualifying: { columns: ['QP','Poles','F6','F12','vsTeam','nGap','Qual+','zPace'], defaultSort: { column: 'QP', direction: 'asc' } }
-};
-const STATS_TAB_KEYS = Object.keys(STATS_TABS);
-const STATS_METRIC_COLUMNS = new Set(STATS_TAB_KEYS.flatMap((tab) => STATS_TABS[tab].columns));
-
 function buildVisibleStatsColumns(data, tabConfig) {
-  const idColumns = Object.keys(data[0]).filter((col) => !STATS_METRIC_COLUMNS.has(col));
+  const idColumns = Object.keys(data[0]).filter((col) => STATS_ID_COLUMNS.includes(col));
   return idColumns.concat(tabConfig.columns.filter((col) => col in data[0]));
 }
 
-function createStatsTabs(containerId, urlParam = null) {
+function createStatsTabs(containerId, urlParam = null, useDefaultSort = true) {
   const container = document.getElementById(containerId);
   let activeTab = STATS_TAB_KEYS[0];
 
   function applyActiveTab() {
     const tabConfig = STATS_TABS[activeTab];
-    const viewOptions = { defaultSort: tabConfig.defaultSort };
+    const viewOptions = {};
+    if (useDefaultSort) viewOptions.defaultSort = tabConfig.defaultSort;
     if (statsData.length > 0) viewOptions.visibleColumns = buildVisibleStatsColumns(statsData, tabConfig);
     setStatsTableView(viewOptions);
   }
@@ -133,36 +126,6 @@ function createStatsTabs(containerId, urlParam = null) {
   return { applyActiveTab };
 }
 
-const COLUMN_TOOLTIPS = {
-  R: 'R: Total Races',
-  Laps: 'Laps: Total Laps Completed ',
-  LL: 'LL: Total Laps Led',
-  SP: 'SP: Average Starting Position',
-  QP: 'QP: Average Qualifying Position',
-  FP: 'FP: Average Finishing Position',
-  Poles: 'Count of Times Ranked First in Qualifying',
-  ARP: 'ARP: Average Running Position',
-  PG: 'PG: Average Positions Gained',
-  DNF: 'DNF: Did Not Finish Count',
-  pDNF: 'pDNF: Average position at the time of DNF',
-  W: 'W: Race Wins',
-  POD: 'POD: Podiums (Top 3 Finishes)',
-  T10: 'T10: Top-10 Finishes',
-  Pts: 'Pts: Championship Points',
-  eqLaps: 'eqLaps: Track-equalized Laps Completed',
-  eqLL: 'eqLL: Track-equalized Laps Led',
-  eqARP: 'eqARP: Track-equalized Average Running Position',
-  faPG: 'faPG: Finisher-adjusted Positions Gained',
-  DNFm: 'DNFm: Mechanical DNFs',
-  DNFc: 'DNFc: Contact DNFs',
-  F6: 'F6: Top 6 Qualifying Performances (Includes Ovals)',
-  F12: 'F12: Top 12 Qualifying Performances (Includes Ovals)',
-  vsTeam: 'vsTeam: Win % vs Teammates in Qualifying',
-  nGap: 'nGap: Average Gap Based on a Normalized 60s Lap Time',
-  'Qual+': 'Qual+: Qualifying Performance, 100 is Median',
-  zPace: 'Qualifying Pace as a Z score'
-};
-
 let statsData = [];
 let sortColumn = null;
 let sortDirection = 'desc';
@@ -200,7 +163,6 @@ const PERCENT_COLUMNS = new Set(['vsTeam']);
 function buildEntryUrl(column, name) {
   const query = new URLSearchParams();
   query.set(ENTRY_LINK_PARAMS[column], String(name));
-  if (statsTableOptions.sourceSeries) query.set('series', statsTableOptions.sourceSeries);
   return '/entries/?' + query.toString();
 }
 

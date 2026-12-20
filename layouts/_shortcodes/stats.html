@@ -348,8 +348,7 @@ async function loadStats(series, agg_level, season, team, trackType, minRaces, s
     const payload = await r.json();
     if (!payload.success || !Array.isArray(payload.data)) throw new Error(payload.error || 'Failed to load stats');
     setStatsTableData(payload.data, {
-      linkDriverColumn: true,
-      sourceSeries: series
+      linkDriverColumn: true
     });
     statsTabs.applyActiveTab();
   } catch (e) {
